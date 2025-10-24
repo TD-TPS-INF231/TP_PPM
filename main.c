@@ -1,12 +1,13 @@
 #include <stdio.h>
-#include<string.h>
+#include <string.h>
 #include <stdlib.h>
 
-// Définition de la valeur maximale pour une composante de couleur 8 bits
+
 #define MAX_VALEUR 255
 
-// Structure pour représenter une couleur (un pixel)
-typedef struct {
+
+typedef struct
+{
     unsigned char rouge;
     unsigned char vert;
     unsigned char bleu;
@@ -16,13 +17,13 @@ typedef struct
     int hauteur;
     int largeur;
 } Image;
-typedef struct 
+typedef struct
 {
     int r;
     int g;
     int b;
-}Pixel;
-//prototypes fonctions
+} Pixel;
+// prototypes fonctions
 void creer_image();
 void eclaircir_image();
 Couleur creer_negatif(Couleur originale);
@@ -65,160 +66,179 @@ void creer_image()
 
             fprintf(fichier, "%d %d %d ", ir, ig, ib);
         }
-        if(i > 0)
+        if (i > 0)
             fprintf(fichier, "\n");
     }
-    fclose(fichier); 
+    fclose(fichier);
     printf("Image générée et enregistrée dans 'image.ppm'\n");
 }
-void eclaircir_image() {
+void eclaircir_image()
+{
     char nom_sortie[100];
     int intensite;
-    
+
     // Utilise directement l'image créée par creer_image()
-    char* nom_entree = "image.ppm";
-    
+    char *nom_entree = "image.ppm";
+
     printf("Entrer le nom du fichier résultat: ");
     scanf("%s", nom_sortie);
     printf("Entrer l'intensité d'éclaircissement (0-100): ");
     scanf("%d", &intensite);
-    
+
     // Ouvrir les fichiers
     FILE *fichier_entree = fopen(nom_entree, "r");
     FILE *fichier_sortie = fopen(nom_sortie, "w");
-    
-    if (fichier_entree == NULL) {
+
+    if (fichier_entree == NULL)
+    {
         printf("Erreur: Le fichier 'image.ppm' n'existe pas\n");
         printf("Veuillez d'abord créer une image avec l'option 1\n");
         return;
     }
-    
-    if (fichier_sortie == NULL) {
+
+    if (fichier_sortie == NULL)
+    {
         printf("Erreur: Impossible de créer le fichier %s\n", nom_sortie);
         fclose(fichier_entree);
         return;
     }
-    
+
     // Lire l'en-tête PPM
     char format[3];
     int largeur, hauteur, valeur_max;
     fscanf(fichier_entree, "%s", format);
     fscanf(fichier_entree, "%d %d", &largeur, &hauteur);
     fscanf(fichier_entree, "%d", &valeur_max);
-    
+
     // Vérifier le format
-    if (strcmp(format, "P3") != 0) {
+    if (strcmp(format, "P3") != 0)
+    {
         printf("Erreur: Format PPM non supporté\n");
         fclose(fichier_entree);
         fclose(fichier_sortie);
         return;
     }
-    
+
     // Écrire l'en-tête dans le fichier de sortie
     fprintf(fichier_sortie, "P3\n%d %d\n%d\n", largeur, hauteur, valeur_max);
-    
+
     // Traiter chaque pixel
     int r, g, b;
-    
-    for (int i = 0; i < hauteur; i++) {
-        for (int j = 0; j < largeur; j++) {
+
+    for (int i = 0; i < hauteur; i++)
+    {
+        for (int j = 0; j < largeur; j++)
+        {
             // Lire les valeurs RGB
             fscanf(fichier_entree, "%d %d %d", &r, &g, &b);
-            
+
             // Appliquer l'éclaircissement
             r = r + intensite;
             g = g + intensite;
             b = b + intensite;
-            
+
             // Limiter les valeurs entre 0 et 255
-            if (r > 255) r = 255;
-            if (g > 255) g = 255;
-            if (b > 255) b = 255;
-            if (r < 0) r = 0;
-            if (g < 0) g = 0;
-            if (b < 0) b = 0;
-            
+            if (r > 255)
+                r = 255;
+            if (g > 255)
+                g = 255;
+            if (b > 255)
+                b = 255;
+            if (r < 0)
+                r = 0;
+            if (g < 0)
+                g = 0;
+            if (b < 0)
+                b = 0;
+
             // Écrire les nouvelles valeurs
             fprintf(fichier_sortie, "%d %d %d ", r, g, b);
         }
         fprintf(fichier_sortie, "\n");
     }
-    
+
     fclose(fichier_entree);
     fclose(fichier_sortie);
-    
+
     printf("Image éclaircie avec succès!\n");
     printf("Fichier source: image.ppm (créé avec l'option 1)\n");
     printf("Fichier résultat: %s\n", nom_sortie);
     printf("Intensité appliquée: %d\n", intensite);
 }
 
-//  la fonction pour créer le négatif d'une image
-Couleur creer_negatif(Couleur originale) {
-    Couleur negatif;
-    
-    // Le négatif est calculé par : MAX_VALEUR - valeur_originale
-    negatif.rouge = MAX_VALEUR - originale.rouge;
-    negatif.vert  = MAX_VALEUR - originale.vert;
-    negatif.bleu  = MAX_VALEUR - originale.bleu;
-    Couleur couleur_originale = {200, 50, 100};
-    Couleur couleur_negative = creer_negatif(couleur_originale);
-    printf("--- Composantes Couleurs ---\n");
-    printf("Originale (R, V, B) : (%u, %u, %u)\n", 
-           couleur_originale.rouge, couleur_originale.vert, couleur_originale.bleu);
-    printf("Négative (R, V, B) :  (%u, %u, %u)\n", 
-           couleur_negative.rouge, couleur_negative.vert, couleur_negative.bleu);
-
-    return 0;
-}
-
-
 // Fonction pour créer le négatif d'une image
 void creer_negatif_image()
 {
-    char nom_fichier_entree[100];
-    char nom_fichier_sortie[100];
-    
+    char nom_fichier_entree[260];
+    char nom_fichier_sortie[260];
+
     printf("Entrer le nom du fichier image source : ");
-    scanf("%s", nom_fichier_entree);
+    scanf("%259s", nom_fichier_entree);
     printf("Entrer le nom du fichier resultat : ");
-    scanf("%s", nom_fichier_sortie);
+    scanf("%259s", nom_fichier_sortie);
 
-    // Lire l'en-tête du fichier PPM
-    char format[3];
-    int largeur, hauteur, valeur_max;
-    fscanf(fichier_entree, "%s", format);
-    fscanf(fichier_entree, "%d %d", &largeur, &hauteur);
-    fscanf(fichier_entree, "%d", &valeur_max);
+    FILE *fe = fopen(nom_fichier_entree, "r");
+    if (!fe)
+    {
+        printf("Erreur : impossible d'ouvrir '%s'\n", nom_fichier_entree);
+        return;
+    }
+    FILE *fs = fopen(nom_fichier_sortie, "w");
+    if (!fs)
+    {
+        printf("Erreur : impossible de créer '%s'\n", nom_fichier_sortie);
+        fclose(fe);
+        return;
+    }
 
-    // Écrire l'en-tête dans le fichier de sortie
-    fprintf(fichier_sortie, "%s\n", format);
-    fprintf(fichier_sortie, "%d %d\n", largeur, hauteur);
-    fprintf(fichier_sortie, "%d\n", valeur_max);
+    char format[3] = {0};
+    int largeur = 0, hauteur = 0, valeur_max = 255;
+    if (fscanf(fe, "%2s", format) != 1 || fscanf(fe, "%d %d", &largeur, &hauteur) != 2 || fscanf(fe, "%d", &valeur_max) != 1)
+    {
+        printf("En-tête invalide.\n");
+        fclose(fe);
+        fclose(fs);
+        return;
+    }
 
-    // Traiter chaque pixel pour créer le négatif
-    Pixel pixel_courant;
+    if (strcmp(format, "P3") != 0)
+    {
+        printf("Format non supporté (attendu P3).\n");
+        fclose(fe);
+        fclose(fs);
+        return;
+    }
+
+    fprintf(fs, "P3\n%d %d\n%d\n", largeur, hauteur, valeur_max);
+
+    int r, g, b;
     for (int i = 0; i < hauteur; i++)
     {
         for (int j = 0; j < largeur; j++)
         {
-            fscanf(fichier_entree, "%d %d %d", &pixel_courant.r, &pixel_courant.g, &pixel_courant.b);
-            
-            // Calcul du négatif : soustraire de la valeur maximale
-            pixel_courant.r = valeur_max - pixel_courant.r;
-            pixel_courant.g = valeur_max - pixel_courant.g;
-            pixel_courant.b = valeur_max - pixel_courant.b;
-            
-            fprintf(fichier_sortie, "%d %d %d ", pixel_courant.r, pixel_courant.g, pixel_courant.b);
+            if (fscanf(fe, "%d %d %d", &r, &g, &b) != 3)
+            {
+                r = g = b = 0;
+            }
+            r = valeur_max - r;
+            if (r < 0)
+                r = 0;
+            g = valeur_max - g;
+            if (g < 0)
+                g = 0;
+            b = valeur_max - b;
+            if (b < 0)
+                b = 0;
+            fprintf(fs, "%d %d %d ", r, g, b);
         }
-        fprintf(fichier_sortie, "\n");
+        fprintf(fs, "\n");
     }
 
-    fclose(fichier_entree);
-    fclose(fichier_sortie);
-    
+    fclose(fe);
+    fclose(fs);
     printf("Negatif cree avec succes dans : %s\n", nom_fichier_sortie);
 }
+
 
 void Filtre_Median()
 {
@@ -325,96 +345,143 @@ void Filtre_Median()
     printf("Filtre median appliqué avec succès! Resultat dans 'image_median.ppm'\n");
 }
 
+void Taille_image()
+{
+    // ...existing code...
+    char nom_fichier[260];
+    printf("Entrer le nom du fichier image : ");
+    scanf("%259s", nom_fichier);
+
+    FILE *f = fopen(nom_fichier, "r");
+    if (!f)
+    {
+        printf("Erreur : impossible d'ouvrir '%s'\n", nom_fichier);
+        return;
+    }
+
+    char format[3] = {0};
+    int largeur = 0, hauteur = 0, maxv = 0;
+
+    /* Lecture simple de l'en-tête PPM (P3) */
+    if (fscanf(f, "%2s", format) != 1)
+    {
+        printf("En-tête invalide.\n");
+        fclose(f);
+        return;
+    }
+    if (fscanf(f, "%d %d", &largeur, &hauteur) != 2)
+    {
+        printf("En-tête invalide.\n");
+        fclose(f);
+        return;
+    }
+    /* valeur max optionnelle — si absente, on laisse 0 */
+    fscanf(f, "%d", &maxv);
+
+    printf("Format : %s\nLargeur : %d\nHauteur : %d\nValeur max : %d\n",
+           format, largeur, hauteur, maxv);
+
+    fclose(f);
+}
+
 // Fonction pour découper une partie de l'image
 void decouper_partie_image()
 {
     char nom_fichier_entree[100];
-    char nom_fichier_sortie[100];
-    
-    printf("Entrer le nom du fichier image source : ");
-    scanf("%s", nom_fichier_entree);
-    printf("Entrer le nom du fichier resultat : ");
-    scanf("%s", nom_fichier_sortie);
+    int ligne_debut, ligne_fin, colonne_debut, colonne_fin;
 
-    FILE *fichier_entree = fopen(nom_fichier_entree, "r");
-    FILE *fichier_sortie = fopen(nom_fichier_sortie, "w");
-    
-    if (fichier_entree == NULL || fichier_sortie == NULL)
+    printf("Entrer le nom du fichier image source : ");
+    scanf("%99s", nom_fichier_entree);
+    printf("Entrer ligne_debut ligne_fin colonne_debut colonne_fin  : ");
+    if (scanf("%d %d %d %d", &ligne_debut, &ligne_fin, &colonne_debut, &colonne_fin) != 4)
     {
-        printf("Erreur : Impossible d'ouvrir les fichiers\n");
+        printf("Entrées invalides.\n");
         return;
     }
 
-    // Lire l'en-tête du fichier PPM
-    char format[3];
-    int largeur, hauteur, valeur_max;
-    fscanf(fichier_entree, "%s", format);
-    fscanf(fichier_entree, "%d %d", &largeur, &hauteur);
-    fscanf(fichier_entree, "%d", &valeur_max);
-
-    // Écrire l'en-tête dans le fichier de sortie
-    fprintf(fichier_sortie, "%s\n", format);
-    fprintf(fichier_sortie, "%d %d\n", largeur, hauteur);
-    fprintf(fichier_sortie, "%d\n", valeur_max);
-
-    // Traiter chaque pixel pour créer le négatif
-    Pixel pixel_courant;
-    for (int i = 0; i < hauteur; i++)
+    FILE *fe = fopen(nom_fichier_entree, "r");
+    if (!fe)
     {
-        for (int j = 0; j < largeur; j++)
-        {
-            fscanf(fichier_entree, "%d %d %d", &pixel_courant.r, &pixel_courant.g, &pixel_courant.b);
-            
-            // Calcul du négatif : soustraire de la valeur maximale
-            pixel_courant.r = valeur_max - pixel_courant.r;
-            pixel_courant.g = valeur_max - pixel_courant.g;
-            pixel_courant.b = valeur_max - pixel_courant.b;
-            
-            fprintf(fichier_sortie, "%d %d %d ", pixel_courant.r, pixel_courant.g, pixel_courant.b);
-        }
-        fprintf(fichier_sortie, "\n");
+        printf("Erreur : impossible d'ouvrir '%s'\n", nom_fichier_entree);
+        return;
     }
 
-    fclose(fichier_entree);
-    fclose(fichier_sortie);
-    
-    printf("Negatif cree avec succes dans : %s\n", nom_fichier_sortie);
-}
+    /* on écrit toujours dans cut_image.ppm (phrase finale demandée) */
+    const char *nom_fichier_sortie = "cut_image.ppm";
+    FILE *fs = fopen(nom_fichier_sortie, "w");
+    if (!fs)
+    {
+        printf("Erreur : impossible de créer '%s'\n", nom_fichier_sortie);
+        fclose(fe);
+        return;
+    }
 
-    // Calculer les nouvelles dimensions
+    /* lecture simple de l'en-tête P3 (ne gère pas les commentaires) */
+    char format[3] = {0};
+    int largeur = 0, hauteur = 0, maxv = 255;
+    if (fscanf(fe, "%2s", format) != 1 || fscanf(fe, "%d %d", &largeur, &hauteur) != 2)
+    {
+        printf("En-tête invalide.\n");
+        fclose(fe);
+        fclose(fs);
+        return;
+    }
+    /* lire la valeur max si présente */
+    fscanf(fe, "%d", &maxv);
+
+    if (strcmp(format, "P3") != 0)
+    {
+        printf("Format non supporté (attendu P3).\n");
+        fclose(fe);
+        fclose(fs);
+        return;
+    }
+
+    if (ligne_debut < 0)
+        ligne_debut = 0;
+    if (colonne_debut < 0)
+        colonne_debut = 0;
+    if (ligne_fin >= hauteur)
+        ligne_fin = hauteur - 1;
+    if (colonne_fin >= largeur)
+        colonne_fin = largeur - 1;
+    if (ligne_debut > ligne_fin || colonne_debut > colonne_fin)
+    {
+        printf("Zone de découpe invalide.\n");
+        fclose(fe);
+        fclose(fs);
+        return;
+    }
+
     int nouvelle_largeur = colonne_fin - colonne_debut + 1;
     int nouvelle_hauteur = ligne_fin - ligne_debut + 1;
+    fprintf(fs, "P3\n%d %d\n%d\n", nouvelle_largeur, nouvelle_hauteur, maxv);
 
-    // Écrire le nouvel en-tête
-    fprintf(fichier_sortie, "%s\n", format);
-    fprintf(fichier_sortie, "%d %d\n", nouvelle_largeur, nouvelle_hauteur);
-    fprintf(fichier_sortie, "%d\n", valeur_max);
-
-    // Lire et écrire seulement la partie découpée
-    Pixel pixel_courant;
-    for (int ligne = 0; ligne < hauteur_originale; ligne++)
+    int r, g, b;
+    for (int ligne = 0; ligne < hauteur; ligne++)
     {
-        for (int colonne = 0; colonne < largeur_originale; colonne++)
+        for (int col = 0; col < largeur; col++)
         {
-            fscanf(fichier_entree, "%d %d %d", &pixel_courant.r, &pixel_courant.g, &pixel_courant.b);
-            
-            // Si le pixel est dans la zone à découper, l'écrire
-            if (ligne >= ligne_debut && ligne <= ligne_fin && 
-                colonne >= colonne_debut && colonne <= colonne_fin)
+            if (fscanf(fe, "%d %d %d", &r, &g, &b) != 3)
             {
-                fprintf(fichier_sortie, "%d %d %d ", pixel_courant.r, pixel_courant.g, pixel_courant.b);
+                r = g = b = 0;
+            }
+            if (ligne >= ligne_debut && ligne <= ligne_fin && col >= colonne_debut && col <= colonne_fin)
+            {
+                fprintf(fs, "%d %d %d ", r, g, b);
             }
         }
+        if (ligne >= ligne_debut && ligne <= ligne_fin)
+            fprintf(fs, "\n");
     }
 
-    fclose(fichier_entree);
-    fclose(fichier_sortie);
-    
-    printf("Decoupage reussi ! Partie enregistree dans : %s\n", nom_fichier_sortie);
-    printf("Nouvelle taille : %d x %d pixels\n", nouvelle_largeur, nouvelle_hauteur);
+    fclose(fe);
+    fclose(fs);
+    printf("decoupage reussi dans cut_image.ppm\n");
 }
 
-int main(int argc, char* argv[])
+
+int main(int argc, char *argv[])
 
 {
     int choix;
@@ -439,20 +506,22 @@ int main(int argc, char* argv[])
             creer_image();
             break;
         case 2:
-        eclaircir_image();  // Utilise image.ppm créé précédemment
+            printf(" voici Eclaircir les pixels de l'image\n");
+            eclaircir_image();
             break;
-        case 3:
-            printf("3.le negatif de l'image \n");
-            break;
-        case 5:
+        case 4:
             printf("voici le négatif de l'image\n");
             creer_negatif_image();
+            break;
+        case 5:
+            printf("Voici la taille de l'image\n");
+            Taille_image();
             break;
         case 6:
             printf("voici votre image découper");
             decouper_partie_image();
             break;
-            case 7:
+        case 7:
             printf("Voici le filtre median\n");
             Filtre_Median();
 
